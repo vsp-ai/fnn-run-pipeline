@@ -44,8 +44,8 @@ def setup(roundingsat):
              PLAJA_IMAGE, "bash", "-c", download])
 
     print("Compiling PlaJA ...")
-    os.makedirs("fnn-plaja/build", exist_ok=True)
-    roundingsat_file = Path("fnn-plaja/build/roundingsat.path")
+    os.makedirs("fnn-verification/build", exist_ok=True)
+    roundingsat_file = Path("fnn-verification/build/roundingsat.path")
     if roundingsat_file.exists():
         roundingsat_file.unlink()
 
@@ -56,7 +56,7 @@ def setup(roundingsat):
                  "-DROUNDINGSAT_BUILD_DIR=/workspace/dependencies/roundingsat/build .. && "
                  "make -j$(nproc) PlaJA")
         run(["docker", "run", "--rm", "-u", user, "-e", "HOME=/tmp",
-             "-v", f"{ROOT}/fnn-plaja:/ws", "-w", "/ws/build",
+             "-v", f"{ROOT}/fnn-verification:/ws", "-w", "/ws/build",
              "-v", f"{ROOT}/.cache/gurobi:/workspace/dependencies/gurobi:ro",
              "-v", f"{roundingsat}:/workspace/dependencies/roundingsat:ro",
              PLAJA_IMAGE, "bash", "-c", build])
@@ -64,11 +64,11 @@ def setup(roundingsat):
     else:
         build = "cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_PB_CONSTRAINTS=OFF .. && make -j$(nproc) PlaJA"
         run(["docker", "run", "--rm", "-u", user, "-e", "HOME=/tmp",
-             "-v", f"{ROOT}/fnn-plaja:/ws", "-w", "/ws/build",
+             "-v", f"{ROOT}/fnn-verification:/ws", "-w", "/ws/build",
              "-v", f"{ROOT}/.cache/gurobi:/workspace/dependencies/gurobi:ro",
              PLAJA_IMAGE, "bash", "-c", build])
 
-    print("Done: fnn-plaja/build/PlaJA")
+    print("Done: fnn-verification/build/PlaJA")
 
 
 if __name__ == "__main__":

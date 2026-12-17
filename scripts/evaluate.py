@@ -27,7 +27,7 @@ def evaluate(policy):
         os.remove(stats)
     print(f"Evaluating {policy} ({EPISODES} episodes) ...")
 
-    arguments = ["fnn-plaja/build/PlaJA", "--engine", "POLICY_EVALUATION", "--prop", "1",
+    arguments = ["fnn-verification/build/PlaJA", "--engine", "POLICY_EVALUATION", "--prop", "1",
                  "--model-file", model, "--additional-properties", prop,
                  "--initial-state-enum", "sample", "--applicability-filtering", "1",
                  "--num-episodes", str(EPISODES), "--seed", "42",

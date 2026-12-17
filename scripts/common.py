@@ -32,7 +32,7 @@ def run_plaja(arguments, log_file):
     command += ["-v", f"{ROOT}/.cache/gurobi:/workspace/dependencies/gurobi:ro"]
     if has_license():
         command += ["-v", f"{GUROBI_LICENSE}:/gurobi.lic:ro", "-e", "GRB_LICENSE_FILE=/gurobi.lic"]
-    roundingsat_file = Path("fnn-plaja/build/roundingsat.path")
+    roundingsat_file = Path("fnn-verification/build/roundingsat.path")
     if roundingsat_file.exists():
         roundingsat = roundingsat_file.read_text().strip()
         command += ["-v", f"{roundingsat}:/workspace/dependencies/roundingsat:ro"]

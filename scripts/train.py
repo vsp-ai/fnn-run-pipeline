@@ -51,7 +51,7 @@ def train(args):
         os.remove(f"{work}/trace.json")
 
     print(f"Collecting traces of {args.teacher} ({episodes} episodes) ...")
-    arguments = ["fnn-plaja/build/PlaJA", "--engine", "POLICY_EVALUATION", "--prop", "1",
+    arguments = ["fnn-verification/build/PlaJA", "--engine", "POLICY_EVALUATION", "--prop", "1",
                  "--model-file", model, "--additional-properties", prop, "--nn-interface", interface,
                  "--initial-state-enum", "sample", "--applicability-filtering", "1", "--terminate-cycles",
                  "--num-episodes", str(episodes), "--max-len-episode", "1250", "--seed", str(args.seed),

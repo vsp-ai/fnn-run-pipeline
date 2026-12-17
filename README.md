@@ -1,13 +1,13 @@
-# FNN Verification (fnn2026)
+# FNN run pipeline (fnn2026)
 
-Verify and evaluate the FNN and NN policies of the paper with [PlaJA](fnn-plaja) on 33 JANI
+Verify and evaluate the FNN and NN policies of the paper with [PlaJA](fnn-verification) on 33 JANI
 benchmarks, and train new FNNs.
 
 ## Setup
 
 ```bash
-git clone --recurse-submodules https://github.com/vsp-ai/fnn-verification.git
-cd fnn-verification
+git clone --recurse-submodules https://github.com/vsp-ai/fnn-run-pipeline.git
+cd fnn-run-pipeline
 scripts/setup.py
 ```
 
@@ -56,7 +56,7 @@ Needs RoundingSat with the IPASIR-PB interface, which is not public yet. With it
 
 ## License
 
-PlaJA: see `fnn-plaja/`, a reduced copy of the
+PlaJA: see `fnn-verification/`, a reduced copy of the
 [original PlaJA code base](https://gitlab.cs.uni-saarland.de/fai/code/plaja).
 The FNN learner in `rrl/` is a reduced copy of the
 [original RRL code base](https://github.com/12wang3/rrl) (Wang et al., 2021, MIT).

@@ -46,7 +46,7 @@ def verify(policy, check, timeout=TIMEOUT):
     print(f"Verifying {policy} with {check} ...")
 
     # PlaJA stops itself after the time limit; the outer timeout only catches runs that do not.
-    plaja = ["timeout", "-k", "60", str(timeout + 300), "fnn-plaja/build/PlaJA"]
+    plaja = ["timeout", "-k", "60", str(timeout + 300), "fnn-verification/build/PlaJA"]
     common_options = PAPER_OPTIONS + ["--max-time", str(timeout), "--model-file", model, "--additional-properties", prop]
     stats_options = ["--print-stats", "--stats-file", stats]
 

@@ -1,0 +1,12 @@
+[submodule "fnn-verification"]
+	path = fnn-verification
+	url = ../fnn-verification.git
+	branch = ICAPS27-effective-fnn-verification
+[submodule "fnn-benchmarks"]
+	path = fnn-benchmarks
+	url = ../fnn-benchmarks.git
+	branch = icaps27
+[submodule "fnn-training"]
+	path = fnn-training
+	url = ../fnn-training.git
+	branch = ICAPS27-effective-fnn-verification

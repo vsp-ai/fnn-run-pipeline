@@ -1,0 +1,544 @@
+<title>FNN A12 Rerun vs Paper</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; each section = claim, then the chart or table that backs it. */
+:root {
+  --bg: #f6f6f3; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7d7b75;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --new: #2a78d6; --paper: #eb6834;
+  --safe: #0ca30c; --unsafe: #d03b3b; --inconc: #b9b8b0; --notrun: #ecebe6; --hatch: #9a988f;
+  --font-head: "Space Grotesk", system-ui, sans-serif; --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111110; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+  --grid: #2c2c2a; --axis: #45443f; --ring: rgba(255,255,255,0.10);
+  --new: #3987e5; --paper: #d95926; --inconc: #5d5c57; --notrun: #262624; --hatch: #77756e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111110; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+  --grid: #2c2c2a; --axis: #45443f; --ring: rgba(255,255,255,0.10);
+  --new: #3987e5; --paper: #d95926; --inconc: #5d5c57; --notrun: #262624; --hatch: #77756e; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; line-height: 1.15; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 0.95rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 0.72rem var(--font-data); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 10px; }
+.lede { color: var(--ink-2); }
+section { display: grid; gap: 18px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .k { font-size: 0.8rem; color: var(--ink-2); }
+.tile .v { font: 600 1.6rem/1.1 var(--font-head); }
+.tile .v small { font: 400 0.85rem var(--font-data); color: var(--muted); margin-left: 6px; }
+.tile .s { font-size: 0.8rem; color: var(--muted); }
+ul.findings { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 72ch; }
+dl.changes { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; }
+dl.changes dt { font-weight: 600; } dl.changes dd { margin: 0; color: var(--ink-2); min-width: 0; }
+@media (max-width: 560px) { dl.changes { grid-template-columns: 1fr; } dl.changes dd { margin-bottom: 6px; } }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 640px) { .grid4 { grid-template-columns: 1fr; } }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; font-size: 0.88rem; }
+th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; color: var(--ink-2); font-size: 0.8rem; }
+th.grp { text-align: center; border-bottom: 1px solid var(--axis); }
+td.num { font-family: var(--font-data); }
+td.hi { font-weight: 600; }
+.chip { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; font: 600 0.72rem/1 var(--font-data); color: #fff; }
+.chip.safe { background: var(--safe); } .chip.unsafe { background: var(--unsafe); }
+.chip.inconclusive { background: var(--inconc); color: var(--ink); }
+.chip.pending { background: repeating-linear-gradient(45deg, var(--hatch) 0 2px, var(--surface) 2px 5px); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ring); }
+.chip.notrun { background: var(--notrun); color: var(--muted); box-shadow: inset 0 0 0 1px var(--ring); }
+#t-kl td, #t-kl th { padding: 4px 5px; } #t-kl td.c, #t-kl thead tr:last-child th:nth-child(n+3) { text-align: center; } #t-kl td.c.new { padding-right: 12px; }
+#t-kl tr.diff td:first-child { box-shadow: inset 3px 0 0 var(--axis); }
+.grid-dom { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px 18px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { height: 3px; border-radius: 2px; width: 16px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--font-data); font-size: 11px; fill: var(--muted); }
+svg text.lbl { fill: var(--ink-2); }
+svg text.val { fill: var(--ink); }
+svg text.inbar { fill: #ffffff; font-weight: 500; }
+svg text.inbar.dark { fill: var(--ink); }
+.note { font-size: 0.82rem; color: var(--muted); max-width: 72ch; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-radius: 6px; padding: 6px 9px; font: 12px/1.4 var(--font-data); max-width: 280px; z-index: 20; }
+.hit { fill: transparent; }
+.mk:hover { stroke: var(--ink); stroke-width: 1.5; }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">AAAI-27 FNN · pipeline run fnn-a12 · complete, 19 Nov 2026</span>
+    <h1>The A12 rerun against the paper</h1>
+    <p class="lede">The paper's results (verification run 223072, Marabou 223073, nuXmv 223074) next to the new pipeline: FNNs retrained with
+      integer (A12) output layers, a third seed and KL τ ∈ {1, 5, 10}, then verified with the applicability cache. Both runs have the same
+      177 selected FNNs (one per loss for each of the 59 teachers), the same Zen 4 nodes and the same limits (12 h, 16 GB). All verification runs of the new pipeline
+      have finished (including retry DAG 256325).</p>
+  </header>
+
+  <section>
+    <div class="tiles" id="tiles"></div>
+    <ul class="findings">
+      <li><b>Same safety picture, with a few more safe FNNs.</b> Safe selected FNNs per loss, paper → new: CE <span data-v="combined_loss.0.paper_safe"></span> → <span data-v="combined_loss.0.new_safe"></span>,
+        MSE <span data-v="combined_loss.1.paper_safe"></span> → <span data-v="combined_loss.1.new_safe"></span>, KL <span data-v="combined_loss.2.paper_safe"></span> → <span data-v="combined_loss.2.new_safe"></span>.
+        No FNN gets conflicting verdicts from different methods in either run.</li>
+      <li><b>More selected FNNs decided.</b> Only <span data-v="combined.new.inconclusive"></span> are inconclusive (paper
+        <span data-v="combined.paper.inconclusive"></span>). For most teachers and losses whose FNN timed out
+        in the paper, the new FNN is unsafe.</li>
+      <li><b>Every verifier got faster, Z3 and Gurobi most.</b> For teachers and losses where both runs decide the selected FNN, the median time ratio new/paper is
+        <span data-v="slot_ratio.0.median" data-f="x"></span> for RoundingSat incremental and <span data-v="slot_ratio.2.median" data-f="x"></span>
+        for Z3. Most likely the integer output weights help the SMT and MILP encodings more than the PB encoding (the cache matters little for Z3), so RoundingSat's lead over Z3
+        shrinks from <span data-v="within.1.paper.median" data-f="r"></span> to <span data-v="within.1.new.median" data-f="r"></span> (median, same FNN).</li>
+      <li><b>Quantization costs the selected FNNs almost nothing.</b> The selected A12 FNNs are within <span data-v="quant.sel_mean" data-f="pt2"></span> points
+        of the %Goal of their full-precision versions on average. Larger gaps occur only in weak FNNs, mostly MSE and high-temperature KL.</li>
+      <li><b>RoundingSat incremental runs out of memory on <span data-v="pbinc_memout"></span> FNNs, but not because of the incremental solver.</b> On the
+        <span data-v="mem.n"></span> FNNs where both RoundingSat modes perform the same search, incremental needs only <span data-v="mem.diff_mb" data-f="int"></span> MB more at the median
+        (at most <span data-v="mem.max_mb" data-f="int"></span> MB), since its solvers are rebuilt at every refinement. The memory goes into the abstract search: on these FNNs
+        incremental gets further within the time than standard, which itself reaches 3–14 GB before timing out. No other PPA method decides any of them.</li>
+      <li><b>Marabou is unchanged.</b> The same NNs give the same <span data-v="marabou.both"></span> verdicts, about 8% faster (median). The cache can save little here,
+        since Marabou's runs are dominated by NN queries.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What changed between the runs</h2>
+    <dl class="changes">
+      <dt>Output layer</dt><dd>A12: weights round(W/s) with s = max|W| / 2047, integer biases, so the PB encoding needs no 10⁶ scaling. The paper truncated to 6 decimals.</dd>
+      <dt>Applicability cache</dt><dd>Applicability tests are answered from a cache that is cleared every CEGAR iteration (<span data-v="cache_hit" data-f="pct1"></span> of tests in the new PPA runs).</dd>
+      <dt>Training grid</dt><dd>Same binarizations and sizes. KL τ ∈ {1, 5, 10} instead of {0.1, 1, 10}. Three replicates (seeds 1998, 2026, 2020), each with its own teacher data, instead of two.</dd>
+      <dt>Evaluation</dt><dd>10,000 episodes with a separate evaluation seed (paper: 50,000 episodes). Same selection rule, applied to the A12 evaluation.</dd>
+      <dt>Unchanged</dt><dd>Benchmarks, teachers, Zen 4 nodes, 12 h and 16 GB per verification, the five nuXmv engines (the paper ran nuXmv on the 59 KL FNNs only).</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Policy quality of the selected FNNs</h2>
+    <p>The new selected FNNs are as good as the paper's. Mean %Goal and %Fail per loss barely move, and rule counts stay about the same.</p>
+    <div class="card scroll"><table id="t-quality"></table></div>
+    <div class="card scroll"><h3>Per benchmark</h3><table id="t-perf"></table>
+      <p class="note">Mean over the teachers of each benchmark (#T) of the selected FNN per loss. %G and %F as in Table 1 of the paper: whole percent, &lt;1 for a failure rate above 0 but below 1%. Starred benchmarks use expert teachers.</p></div>
+    <div class="legend"><span><i class="sw" style="background:var(--new)"></i>one teacher</span><span><i class="sw line" style="background:var(--axis)"></i>equal %Goal</span></div>
+    <div class="grid3" id="scatters"></div>
+    <p class="note">Each dot is one teacher: the paper's selected FNN (x) against the new selected FNN (y). They are usually different FNNs. Paper %Goal comes from 50,000 episodes, new %Goal from 10,000.</p>
+  </section>
+
+  <section>
+    <h2>Quantization: A12 against full precision</h2>
+    <p>For each of the <span data-v="quant.n"></span> trained FNNs, the absolute difference in %Goal between the A12 export and the full-precision export
+      (F), on the same 10,000 episodes. The paper's truncation (T) is within <span data-v="quant.max_t" data-f="pt2"></span> points of F everywhere.</p>
+    <div class="card"><svg id="c-quant" viewBox="0 0 640 250" role="img" aria-label="Histogram of the %Goal difference between A12 and full precision"></svg></div>
+    <p class="note"><span data-v="quant.over1_a12"></span> FNNs differ by more than 1 point (median F %Goal of those: <span data-v="quant.over1_median_fgoal" data-f="pt1"></span>%):
+      <span id="over1-loss"></span>. Among the 177 selected FNNs, <span data-v="quant.sel_over1"></span> differ by more than 1 point, at most <span data-v="quant.sel_max" data-f="pt2"></span>.</p>
+  </section>
+
+  <section>
+    <h2>Verification outcomes per method</h2>
+    <div class="legend" id="lg-outcome"></div>
+    <div style="display:grid;gap:16px">
+      <div class="card"><h3>All losses (177 selected FNNs)</h3><svg id="c-outcomes" viewBox="0 0 640 400" role="img" aria-label="Verification outcomes per method, paper and new, all losses"></svg></div>
+      <div class="card"><h3>KL (59 selected FNNs)</h3><svg id="c-outcomes-kl" viewBox="0 0 640 400" role="img" aria-label="Verification outcomes per method, paper and new, KL"></svg></div>
+    </div>
+    <p class="note">nuXmv is the five-engine portfolio: the fastest conclusive engine counts, and a bounded run without counterexample is not a proof.
+      The paper ran nuXmv on the 59 KL FNNs only, so the KL chart compares nuXmv like for like. The new pb-inc counts include <span data-v="pbinc_memout"></span> runs that hit 16 GB after 7–12 h, on instances where pb-flat also timed out.</p>
+    <div class="grid2">
+      <div class="card scroll"><h3>Verdicts of the selected FNNs per loss (any method)</h3><table id="t-loss"></table></div>
+      <div class="card scroll"><h3>Verdict per teacher and loss, paper → new</h3><table id="t-trans"></table></div>
+    </div>
+    <p class="note">An FNN's verdict is the conclusive verdict of any method (methods never disagree). Paper and new usually selected different FNNs for the same teacher and loss,
+      so a change such as safe → unsafe means a different FNN, not a different answer for the same network.</p>
+    <div class="card scroll"><h3>KL per benchmark and teacher: verdict per method, paper | new</h3>
+      <div class="legend" id="lg-kl"></div>
+      <table id="t-kl"></table>
+      <p class="note">Hover a cell for the time, or for the reason a run was inconclusive. Hover the benchmark for the two selected FNNs (τ, predicates or one-hot, layer size, %G, %F).
+        A bar at the left marks a teacher whose any-method verdict changed.</p></div>
+  </section>
+
+  <section>
+    <h2>The paper's figures, paper next to new</h2>
+    <p>Figures 2 and 3 of the paper, drawn for both runs from the same 59 KL selected FNNs.</p>
+    <div class="card"><h3>Verification outcomes per domain (KL)</h3>
+      <div class="legend" id="lg-dom"></div>
+      <div class="grid-dom" id="dom-panels"></div>
+      <p class="note">Per domain, each method has two bars, paper (p) and new (n): (1) RoundingSat incremental, (2) RoundingSat standard, (3) Gurobi, (4) Z3, (5) nuXmv portfolio.
+        The number of FNNs per domain is in brackets.</p></div>
+    <div class="grid4" id="sc-panels"></div>
+    <p class="note">Runtimes in seconds of PPA with RoundingSat incremental (x-axis) against Z3 and Gurobi on the same FNN and Marabou on its NN counterpart (top), and against the fastest
+      conclusive nuXmv engine, colored by the FNN's verdict (bottom). INC: inconclusive within 12 hours. Dotted lines: factors of 10 and 100. Times below 1 s are drawn at 1 s. Both runs share the axes.</p>
+  </section>
+
+  <section>
+    <h2>Verification time</h2>
+    <p>Cumulative number of decided FNNs against verification time, per method. The new run decides more FNNs in less time with every solver.</p>
+    <div class="legend"><span><i class="sw line" style="background:var(--new)"></i>new (A12, cache)</span><span><i class="sw line" style="background:var(--paper)"></i>paper</span></div>
+    <div class="grid4" id="cactus"></div>
+    <div class="grid2">
+      <div class="card"><h3>Time new / paper, same teacher and loss, decided in both (median, quartiles)</h3><svg id="c-ratio" viewBox="0 0 420 190" role="img" aria-label="Median time ratio new over paper per method"></svg></div>
+      <div class="card scroll"><h3>Time relative to RoundingSat incremental (median, same FNN)</h3><table id="t-within"></table>
+        <p class="note">Z3 and Gurobi gained more than RoundingSat, so the gap narrows, but RoundingSat stays fastest.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Marabou on the same NNs</h2>
+    <p>The NN baselines are the same networks in both runs, so this directly checks the applicability cache on the NN side.</p>
+    <div class="grid2">
+      <div class="card scroll"><table id="t-marabou"></table></div>
+      <div class="card" id="marabou-tiles"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Caveats</h2>
+    <ul class="findings">
+      <li>The new run uses nuXmv on all 177 FNNs; the paper only on the 59 KL FNNs. The new nuXmv runs were resubmitted once after a submit-file error, and 59 PPA runs once after the 500-job limit refused them.</li>
+      <li>The comparison is per teacher and loss, not per network. The new selection chose from a different grid (third seed, other KL temperatures), so most teachers and losses have a different selected FNN.</li>
+      <li>The paper recorded a 12 h timeout as "finished" without a verdict. Both runs are counted the same way here: no verdict means inconclusive.</li>
+    </ul>
+    <p class="note">Built by ~/Desktop/fnn-pipeline-out/fnn-a12/compare/build.py from results/*.csv and the run-experiments result files.</p>
+  </section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const NAMES = {"pb-inc": "RoundingSat incremental", "pb-flat": "RoundingSat standard", "z3": "Z3", "milp": "Gurobi (MILP)", "nuxmv": "nuXmv portfolio", "any": "Any method"};
+const dur = t => t < 60 ? t.toFixed(1) + " s" : t < 3600 ? (t / 60).toFixed(1) + " min" : (t / 3600).toFixed(2) + " h";
+const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], D);
+const fmt = (v, f) => f === "x" ? "×" + v.toFixed(2) : f === "r" ? v.toFixed(1) + "×" : f === "pt1" ? v.toFixed(1) : f === "pt2" ? v.toFixed(2)
+  : f === "int" ? Math.round(v).toString() : f === "pct1" ? (100 * v).toFixed(1) + "%" : typeof v === "number" ? (Number.isInteger(v) ? v : v.toFixed(1)) : (v ?? "0");
+document.querySelectorAll("[data-v]").forEach(e => e.textContent = fmt(get(e.dataset.v) ?? 0, e.dataset.f));
+
+const tip = $("#tip");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+  if (!t) { tip.hidden = true; return; }
+  tip.innerHTML = t.getAttribute("data-tip"); tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - w - 8)) + "px";
+  tip.style.top = Math.max(8, e.clientY - h - 10) + "px";
+});
+function el(tag, attrs, parent, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const C = n => `var(--${n})`;
+
+// tiles
+const comb = D.combined;
+const decided = r => (r.safe || 0) + (r.unsafe || 0);
+const z3n = D.outcomes.filter(o => o.method === "z3");
+const tiles = [
+  ["Safe selected FNNs", comb.new.safe, `paper ${comb.paper.safe}`, "by any method"],
+  ["Selected FNNs decided", decided(comb.new), `paper ${decided(comb.paper)}`, "of 177, by any method"],
+  ["FNNs decided by Z3", decided(z3n[1]), `paper ${decided(z3n[0])}`, "of 177"],
+  ["pb-inc time, same teacher and loss", "×" + D.slot_ratio[0].median.toFixed(2), "median", `${D.slot_ratio[0].n} decided in both runs`],
+];
+$("#tiles").innerHTML = tiles.map(([k, v, s1, s2]) => `<div class="tile"><span class="k">${k}</span><span class="v">${v}<small>${s1}</small></span><span class="s">${s2}</span></div>`).join("");
+
+// quality table
+$("#t-quality").innerHTML = `<thead><tr><th></th><th class="grp" colspan="2">mean %Goal</th><th class="grp" colspan="2">mean %Fail</th><th class="grp" colspan="2">FNNs with 0% Fail</th><th class="grp" colspan="2">median rules</th></tr>
+<tr><th>loss</th>${"<th>paper</th><th>new</th>".repeat(4)}</tr></thead><tbody>` +
+  D.quality.map(r => `<tr><td>${r.loss} <span class="note">(${r.n})</span></td><td class="num">${r.paper.goal.toFixed(1)}</td><td class="num hi">${r.new.goal.toFixed(1)}</td>
+  <td class="num">${r.paper.fail.toFixed(2)}</td><td class="num hi">${r.new.fail.toFixed(2)}</td><td class="num">${r.paper.zero}</td><td class="num hi">${r.new.zero}</td>
+  <td class="num">${r.paper.rules}</td><td class="num hi">${r.new.rules}</td></tr>`).join("") + "</tbody>";
+
+// scatters per loss
+for (const loss of ["ce", "mse", "kl"]) {
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<h3>${loss.toUpperCase()}</h3>`; $("#scatters").appendChild(card);
+  const W = 260, H = 240, m = {l: 34, r: 8, t: 8, b: 30}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `%Goal paper vs new, ${loss}`}, card);
+  const x = v => m.l + v / 100 * iw, y = v => m.t + ih - v / 100 * ih;
+  for (const v of [0, 25, 50, 75, 100]) {
+    el("line", {x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: C("grid")}, svg);
+    el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end"}, svg, v);
+    el("text", {x: x(v), y: H - 12, "text-anchor": "middle"}, svg, v);
+  }
+  el("line", {x1: x(0), y1: y(0), x2: x(100), y2: y(100), stroke: C("axis"), "stroke-dasharray": "4 3"}, svg);
+  el("text", {x: m.l + iw / 2, y: H, "text-anchor": "middle", class: "lbl"}, svg, "paper %Goal");
+  el("text", {x: 10, y: m.t + ih / 2, "text-anchor": "middle", class: "lbl", transform: `rotate(-90 10 ${m.t + ih / 2})`}, svg, "new %Goal");
+  for (const p of D.scatter.filter(p => p.loss === loss)) {
+    el("circle", {cx: x(p.pg), cy: y(p.ng), r: 4, fill: C("new"), "fill-opacity": 0.75, stroke: C("surface"), "stroke-width": 1, class: "mk",
+      "data-tip": `${p.inst} · ${p.teacher}<br>%Goal paper ${p.pg.toFixed(1)} → new ${p.ng.toFixed(1)}<br>%Fail paper ${p.pf.toFixed(2)} → new ${p.nf.toFixed(2)}`}, svg);
+  }
+}
+
+// quantization histogram
+{
+  const svg = $("#c-quant"), W = 640, H = 250, m = {l: 48, r: 10, t: 22, b: 40}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const bins = D.quant.hist_a12, max = Math.max(...bins.map(b => b.n));
+  const step = iw / bins.length, bw = Math.min(56, step - 14);
+  const nice = Math.ceil(max / 1000) * 1000, y = v => m.t + ih - v / nice * ih;
+  for (let v = 0; v <= nice; v += nice / 4) {
+    el("line", {x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: C("grid")}, svg);
+    el("text", {x: m.l - 6, y: y(v) + 4, "text-anchor": "end"}, svg, Math.round(v).toLocaleString());
+  }
+  bins.forEach((b, i) => {
+    const cx = m.l + step * i + step / 2, top = y(b.n), h = m.t + ih - top, r = Math.min(4, h);
+    if (b.n > 0) el("path", {d: `M${cx - bw / 2},${m.t + ih} V${top + r} Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top} H${cx + bw / 2 - r} Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r} V${m.t + ih} Z`,
+      fill: C("new"), "data-tip": `|A12 − F| ${b.label} points: ${b.n} FNNs<br>T against F in this bin: ${D.quant.hist_t[i].n}`}, svg);
+    el("text", {x: cx, y: top - 6, "text-anchor": "middle", class: "val"}, svg, b.n.toLocaleString());
+    el("text", {x: cx, y: H - 20, "text-anchor": "middle"}, svg, b.label);
+  });
+  el("line", {x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: C("axis")}, svg);
+  el("text", {x: m.l + iw / 2, y: H - 2, "text-anchor": "middle", class: "lbl"}, svg, "|%Goal A12 − %Goal F| (points)");
+  $("#over1-loss").textContent = Object.entries(D.quant.over1_by_loss).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ");
+}
+
+// outcomes: stacked bars, paper and new per method
+function outcomes(sel, rows, total) {
+  const cats = [["safe", "safe"], ["unsafe", "unsafe"], ["inconclusive", "inconc"], ["pending", "pending"], ["not run", "notrun"]];
+  const svg = $(sel), W = 640, m = {l: 52, r: 12, t: 4}, iw = W - m.l - m.r, bh = 22, gap = 6, head = 22, group = head + 2 * bh + gap + 18;
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", {id: "hatch" + sel.slice(1), width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"}, defs);
+  el("rect", {width: 6, height: 6, fill: C("surface")}, pat);
+  el("line", {x1: 0, y1: 0, x2: 0, y2: 6, stroke: C("hatch"), "stroke-width": 2}, pat);
+  const fill = c => c === "pending" ? `url(#hatch${sel.slice(1)})` : C(c);
+  $("#lg-outcome").innerHTML = cats.map(([k, c]) => `<span><i class="sw" style="background:${c === "pending" ? "repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--surface) 2px 5px)" : `var(--${c})`};border:1px solid var(--ring)"></i>${k}</span>`).join("");
+  const x = v => v / total * iw;
+  ["pb-inc", "pb-flat", "z3", "milp", "nuxmv"].forEach((method, gi) => {
+    const y0 = m.t + gi * group;
+    el("text", {x: 0, y: y0 + 14, class: "lbl", "font-weight": 600}, svg, NAMES[method]);
+    ["paper", "new"].forEach((run, ri) => {
+      const o = rows.find(o => o.method === method && o.run === run), y = y0 + head + ri * (bh + gap);
+      el("text", {x: m.l - 8, y: y + bh / 2 + 4, "text-anchor": "end"}, svg, run);
+      let acc = 0;
+      for (const [k, c] of cats) {
+        const n = o[k] || 0; if (!n) continue;
+        const w = Math.max(1, x(n) - 2);
+        el("rect", {x: m.l + x(acc), y, width: w, height: bh, rx: 3, fill: fill(c), stroke: c === "notrun" || c === "pending" ? C("ring") : null,
+          "data-tip": `${NAMES[method]} · ${run}<br>${k}: ${n} of ${total}`}, svg);
+        if (w > 26 && c !== "notrun") el("text", {x: m.l + x(acc) + w / 2, y: y + bh / 2 + 4, "text-anchor": "middle",
+          class: c === "inconc" || c === "pending" ? "inbar dark" : "inbar", "pointer-events": "none"}, svg, n);
+        acc += n;
+      }
+    });
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${m.t + 5 * group - 14}`);
+}
+outcomes("#c-outcomes", D.outcomes, 177);
+outcomes("#c-outcomes-kl", D.outcomes_kl, 59);
+
+// paper Figure 2: outcomes per domain, paper and new bars per method
+{
+  const cats = [["safe", "safe"], ["unsafe", "unsafe"], ["inconclusive", "inconc"], ["pending", "pending"]];
+  $("#lg-dom").innerHTML = cats.map(([k, c]) => `<span><i class="sw" style="background:${c === "pending" ? "repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--surface) 2px 5px)" : `var(--${c})`};border:1px solid var(--ring)"></i>${k}</span>`).join("");
+  const M = ["pb-inc", "pb-flat", "milp", "z3", "nuxmv"];
+  D.dom_kl.forEach((r, di) => {
+    const div = document.createElement("div"); $("#dom-panels").appendChild(div);
+    const W = 300, H = 190, m = {l: 22, r: 4, t: 22, b: 34}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Verification outcomes, ${r.domain}`}, div);
+    const defs = el("defs", {}, svg), pid = "hd" + di;
+    const pat = el("pattern", {id: pid, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"}, defs);
+    el("rect", {width: 6, height: 6, fill: C("surface")}, pat); el("line", {x1: 0, y1: 0, x2: 0, y2: 6, stroke: C("hatch"), "stroke-width": 2}, pat);
+    el("text", {x: m.l + iw / 2, y: 14, "text-anchor": "middle", class: "lbl", "font-weight": 600}, svg, `${r.domain} (${r.n})`);
+    const y = v => m.t + ih - v / r.n * ih;
+    el("line", {x1: m.l, x2: m.l + iw, y1: y(0), y2: y(0), stroke: C("axis")}, svg);
+    el("text", {x: m.l - 5, y: y(0) + 4, "text-anchor": "end"}, svg, 0);
+    el("text", {x: m.l - 5, y: y(r.n) + 4, "text-anchor": "end"}, svg, r.n);
+    const gw = iw / M.length, bw = (gw - 10) / 2;
+    M.forEach((meth, gi) => {
+      ["paper", "new"].forEach((run, ri) => {
+        const o = r[`${meth}_${run}`], x0 = m.l + gi * gw + 4 + ri * (bw + 2);
+        let acc = 0;
+        for (const [k, c] of cats) {
+          const n = o[k]; if (!n) continue;
+          const top = y(acc + n), h = y(acc) - top;
+          el("rect", {x: x0, y: top + 1, width: bw, height: Math.max(1, h - 2), rx: 2, fill: c === "pending" ? `url(#${pid})` : C(c),
+            stroke: c === "pending" ? C("ring") : null, "data-tip": `${r.domain} · ${NAMES[meth]} · ${run}<br>${k}: ${n} of ${r.n}`}, svg);
+          if (h >= 14) el("text", {x: x0 + bw / 2, y: top + h / 2 + 4, "text-anchor": "middle", class: c === "inconc" || c === "pending" ? "inbar dark" : "inbar", "pointer-events": "none", "font-size": 10}, svg, n);
+          acc += n;
+        }
+        el("text", {x: x0 + bw / 2, y: H - 20, "text-anchor": "middle", "font-size": 9}, svg, run === "paper" ? "p" : "n");
+      });
+      el("text", {x: m.l + gi * gw + gw / 2, y: H - 5, "text-anchor": "middle", class: "lbl"}, svg, `(${gi + 1})`);
+    });
+  });
+}
+
+// paper Figure 3: runtime scatters, paper and new on shared axes
+{
+  const all = [];
+  for (const run of ["paper", "new"]) for (const p of [...D.sc[run].others, ...D.sc[run].nux]) { if (p.x) all.push(p.x); if (p.y) all.push(p.y); }
+  const low = 1, high = 10 ** Math.ceil(Math.log10(Math.max(...all))), inc = high * 10;
+  const tick = v => v >= 1000 ? v / 1000 + "k" : String(v);
+  const STY = {z3: ["#2563eb", "circle", "Z3"], milp: ["#d97706", "square", "Gurobi"], marabou: ["#7c3aed", "triangle", "Marabou (NN)"],
+               safe: [C("safe"), "circle", "Safe"], unsafe: [C("unsafe"), "square", "Unsafe"]};
+  const mark = (svg, kind, cx, cy, col, tip) => {
+    const a = {fill: col, "fill-opacity": 0.72, stroke: C("surface"), "stroke-width": 1, class: "mk", "data-tip": tip};
+    if (kind === "circle") el("circle", {cx, cy, r: 4.5, ...a}, svg);
+    else if (kind === "square") el("rect", {x: cx - 4, y: cy - 4, width: 8, height: 8, rx: 1, ...a}, svg);
+    else el("path", {d: `M${cx},${cy - 5.5} L${cx + 5},${cy + 3.5} L${cx - 5},${cy + 3.5} Z`, ...a}, svg);
+  };
+  const panel = (title, run, pts, keyOf, ylab) => {
+    const card = document.createElement("div"); card.className = "card"; card.innerHTML = `<h3>${title}</h3>`; $("#sc-panels").appendChild(card);
+    const W = 340, H = 320, m = {l: 46, r: 10, t: 10, b: 40}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const L = v => Math.log10(v), sx = v => m.l + (L(v) - L(low * 0.75)) / (L(inc * 1.18) - L(low * 0.75)) * iw, sy = v => m.t + ih - (L(v) - L(low * 0.75)) / (L(inc * 1.18) - L(low * 0.75)) * ih;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title}, card);
+    el("rect", {x: m.l, y: m.t, width: iw, height: ih, fill: "none", stroke: C("axis")}, svg);
+    const ticks = []; for (let k = Math.round(L(low)); k <= Math.round(L(high)); k += 2) ticks.push(10 ** k);
+    if (ticks[ticks.length - 1] !== high) ticks.push(high);
+    for (const t of [...ticks, inc]) {
+      const lab = t === inc ? "INC" : tick(t);
+      el("line", {x1: sx(t), x2: sx(t), y1: m.t + ih, y2: m.t + ih + 4, stroke: C("axis")}, svg);
+      el("line", {x1: m.l - 4, x2: m.l, y1: sy(t), y2: sy(t), stroke: C("axis")}, svg);
+      el("text", {x: sx(t), y: m.t + ih + 16, "text-anchor": "middle"}, svg, lab);
+      el("text", {x: m.l - 7, y: sy(t) + 4, "text-anchor": "end"}, svg, lab);
+    }
+    for (const f of [0.01, 0.1, 1, 10, 100]) {
+      const x0 = Math.max(low, low / f), x1 = Math.min(inc, inc / f);
+      if (x0 < x1) el("line", {x1: sx(x0), y1: sy(f * x0), x2: sx(x1), y2: sy(f * x1), stroke: f === 1 ? C("axis") : C("grid"), "stroke-width": f === 1 ? 1.5 : 1.2, "stroke-dasharray": f === 1 ? null : "2 3"}, svg);
+    }
+    el("text", {x: m.l + iw / 2, y: H - 4, "text-anchor": "middle", class: "lbl"}, svg, "RoundingSat incremental (s)");
+    el("text", {x: 11, y: m.t + ih / 2, "text-anchor": "middle", class: "lbl", transform: `rotate(-90 11 ${m.t + ih / 2})`}, svg, ylab);
+    const counts = {};
+    for (const p of pts) {
+      const k = keyOf(p), [col, kind] = STY[k]; counts[k] = (counts[k] || 0) + 1;
+      const fx = p.x ? Math.max(p.x, low) : inc, fy = p.y ? Math.max(p.y, low) : inc;
+      mark(svg, kind, sx(fx), sy(fy), col, `${p.lab}<br>RoundingSat inc. ${p.x ? dur(p.x) : "INC"} · ${STY[k][2]} ${p.y ? dur(p.y) : "INC"}`);
+    }
+    const leg = document.createElement("div"); leg.className = "legend";
+    const shape = k => STY[k][1] === "circle" ? "border-radius:50%" : STY[k][1] === "triangle" ? "clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0" : "border-radius:2px";
+    leg.innerHTML = Object.keys(STY).filter(k => counts[k]).map(k => `<span><i class="sw" style="background:${STY[k][0]};${shape(k)}"></i>${STY[k][2]}${keyOf === vOf ? ` (${counts[k]})` : ""}</span>`).join("");
+    card.appendChild(leg);
+  };
+  const mOf = p => p.m, vOf = p => p.v;
+  panel("Paper · RoundingSat incremental vs others", "paper", D.sc.paper.others, mOf, "Others (s)");
+  panel("New · RoundingSat incremental vs others", "new", D.sc.new.others, mOf, "Others (s)");
+  panel("Paper · RoundingSat incremental vs nuXmv", "paper", D.sc.paper.nux, vOf, "nuXmv portfolio (s)");
+  panel("New · RoundingSat incremental vs nuXmv", "new", D.sc.new.nux, vOf, "nuXmv portfolio (s)");
+}
+
+// per-benchmark performance
+{
+  const f = x => x > 0 && x < 1 ? "<1" : String(Math.floor(x + 1e-9)), g = x => String(Math.floor(x + 1e-9));
+  const L = ["ce", "mse", "kl"];
+  let html = `<thead><tr><th></th>${L.map(l => `<th class="grp" colspan="4">${l.toUpperCase()}</th>`).join("")}</tr>
+  <tr><th></th>${L.map(() => `<th class="grp" colspan="2">%G</th><th class="grp" colspan="2">%F</th>`).join("")}</tr>
+  <tr><th>benchmark (#T)</th>${L.map(() => "<th>paper</th><th>new</th>".repeat(2)).join("")}</tr></thead><tbody>`;
+  let prev = null;
+  for (const r of D.perf_inst) {
+    const name = r.domain.replace("*", "") + " " + r.bench + (r.domain.endsWith("*") ? "*" : "");
+    html += `<tr${prev && prev !== r.domain ? ' style="border-top:1px solid var(--axis)"' : ""}><td>${name} <span class="note">(${r.teachers})</span></td>` +
+      L.map(l => `<td class="num">${g(r[l + "_paper_goal"])}</td><td class="num hi">${g(r[l + "_new_goal"])}</td><td class="num">${f(r[l + "_paper_fail"])}</td><td class="num hi">${f(r[l + "_new_fail"])}</td>`).join("") + "</tr>";
+    prev = r.domain;
+  }
+  $("#t-perf").innerHTML = html + "</tbody>";
+}
+
+// verdict tables
+{
+  const V = ["safe", "unsafe", "inconclusive", "pending"];
+  $("#t-loss").innerHTML = `<thead><tr><th></th>${V.map(v => `<th class="grp" colspan="2">${v}</th>`).join("")}</tr><tr><th>loss</th>${"<th>paper</th><th>new</th>".repeat(4)}</tr></thead><tbody>` +
+    D.combined_loss.map(r => `<tr><td>${r.loss}</td>${V.map(v => `<td class="num">${r["paper_" + v]}</td><td class="num hi">${r["new_" + v]}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  const rows = ["safe", "unsafe", "inconclusive"];
+  const n = (a, b) => (D.transitions.find(t => t.paper === a && t.new === b) || {}).n || 0;
+  $("#t-trans").innerHTML = `<thead><tr><th>paper ↓ / new →</th>${V.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(a => `<tr><td>${a}</td>${V.map(b => `<td class="num ${a === b ? "hi" : ""}">${n(a, b) || "·"}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+
+// KL per benchmark and teacher
+{
+  const G = {safe: "✓", unsafe: "✗", inconclusive: "?", pending: "…", "not run": "–"};
+  const cls = v => v === "not run" ? "notrun" : v === "conflict" ? "unsafe" : v;
+  $("#lg-kl").innerHTML = Object.entries(G).map(([v, g]) => `<span><i class="chip ${cls(v)}">${g}</i>${v}</span>`).join("");
+  const M = ["pb-inc", "pb-flat", "z3", "milp", "nuxmv"], SH = {"pb-inc": "RS inc.", "pb-flat": "RS std.", "z3": "Z3", "milp": "Gurobi", "nuxmv": "nuXmv"};
+  const chip = (c, method, run) => {
+    const extra = c.v === "safe" || c.v === "unsafe" ? (c.t != null ? dur(c.t) : "") : c.why ? c.why.replace("_", " ") : "";
+    return `<td class="c ${run}" data-tip="${NAMES[method]} · ${run}<br>${c.v}${extra ? " · " + extra : ""}"><i class="chip ${cls(c.v)}">${G[c.v]}</i></td>`;
+  };
+  const fd = f => `τ=${f.temp}, ${f.bin}, ${f.size}, %G ${f.goal.toFixed(1)}, %F ${f.fail.toFixed(2)}`;
+  let html = `<thead><tr><th></th><th></th>${M.map(m => `<th class="grp" colspan="2">${SH[m]}</th>`).join("")}<th class="grp" colspan="2">any method</th></tr>
+  <tr><th>benchmark</th><th>teacher</th>${"<th>p</th><th>n</th>".repeat(M.length + 1)}</tr></thead><tbody>`;
+  let prev = null;
+  for (const r of D.kl_inst) {
+    const name = r.domain.replace("*", "") + " " + r.bench + (r.domain.endsWith("*") ? "*" : "");
+    const style = prev && prev !== r.domain ? ' style="border-top:1px solid var(--axis)"' : "";
+    html += `<tr class="${r.paper_any !== r.new_any ? "diff" : ""}"${style}><td data-tip="${name} · ${r.teacher}<br>paper: ${fd(r.paper_fnn)}<br>new: ${fd(r.new_fnn)}">${name}</td><td class="note">${r.teacher}</td>` +
+      M.map(m => chip(r[m + "_paper"], m, "paper") + chip(r[m + "_new"], m, "new")).join("") +
+      chip({v: r.paper_any}, "any", "paper") + chip({v: r.new_any}, "any", "new") + "</tr>";
+    prev = r.domain;
+  }
+  $("#t-kl").innerHTML = html + "</tbody>";
+}
+
+// cactus plots
+for (const method of ["pb-inc", "pb-flat", "z3", "milp"]) {
+  const card = document.createElement("div"); card.className = "card"; card.innerHTML = `<h3>${NAMES[method]}</h3>`; $("#cactus").appendChild(card);
+  const W = 420, H = 230, m = {l: 44, r: 40, t: 10, b: 32}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `decided FNNs over time, ${NAMES[method]}`}, card);
+  const hi = Math.log10(43200), xmax = 177;
+  const x = n => m.l + n / xmax * iw, y = t => m.t + ih - Math.log10(Math.max(1, t)) / hi * ih;
+  for (const [t, lab] of [[1, "1 s"], [10, "10 s"], [60, "1 min"], [600, "10 min"], [3600, "1 h"], [43200, "12 h"]]) {
+    el("line", {x1: m.l, x2: m.l + iw, y1: y(t), y2: y(t), stroke: C("grid")}, svg);
+    el("text", {x: m.l - 6, y: y(t) + 4, "text-anchor": "end"}, svg, lab);
+  }
+  for (const n of [0, 50, 100, 150]) el("text", {x: x(n), y: H - 14, "text-anchor": "middle"}, svg, n);
+  el("text", {x: m.l + iw / 2, y: H, "text-anchor": "middle", class: "lbl"}, svg, "FNNs decided");
+  const series = ["paper", "new"].map(run => [run, D.cactus[method][run]]);
+  for (const [run, ts] of series) {
+    el("polyline", {points: ts.map((t, i) => `${x(i + 1).toFixed(1)},${y(t).toFixed(1)}`).join(" "), fill: "none", stroke: C(run), "stroke-width": 2, "stroke-linejoin": "round"}, svg);
+    if (ts.length) {
+      const lx = x(ts.length), ly = y(ts[ts.length - 1]);
+      el("circle", {cx: lx, cy: ly, r: 4, fill: C(run), stroke: C("surface"), "stroke-width": 2}, svg);
+      el("text", {x: lx + 7, y: ly + (run === "new" ? -4 : 12), class: "val"}, svg, ts.length);
+    }
+  }
+  const nmax = Math.max(...series.map(([, ts]) => ts.length));
+  for (let i = 0; i < nmax; i++) {
+    const parts = series.filter(([, ts]) => i < ts.length).map(([run, ts]) => `${run}: ${dur(ts[i])}`);
+    el("rect", {x: x(i + 0.5), y: m.t, width: Math.max(1, x(1) - x(0)), height: ih, class: "hit", "data-tip": `${i + 1} FNNs decided within<br>${parts.join("<br>")}`}, svg);
+  }
+}
+
+// ratio chart
+{
+  const svg = $("#c-ratio"), W = 420, m = {l: 170, r: 44, t: 10, b: 28}, rows = D.slot_ratio, bh = 18, gap = 16;
+  const H = m.t + rows.length * (bh + gap) + m.b, iw = W - m.l - m.r; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = v => m.l + Math.min(v, 1.2) / 1.2 * iw;
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    el("line", {x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: v === 1 ? C("axis") : C("grid"), "stroke-dasharray": v === 1 ? "4 3" : null}, svg);
+    el("text", {x: x(v), y: H - m.b + 16, "text-anchor": "middle"}, svg, v);
+  }
+  rows.forEach((r, i) => {
+    const y = m.t + i * (bh + gap);
+    el("text", {x: 0, y: y + bh / 2 + 4, class: "lbl"}, svg, NAMES[r.method]);
+    el("rect", {x: m.l, y: y + 3, width: x(r.median) - m.l, height: bh - 6, rx: 3, fill: C("new"),
+      "data-tip": `${NAMES[r.method]}: median ${r.median.toFixed(2)} (quartiles ${r.q1.toFixed(2)}–${r.q3.toFixed(2)})<br>${r.n} teachers and losses decided in both runs`}, svg);
+    el("line", {x1: x(r.q1), x2: x(r.q3), y1: y + bh / 2, y2: y + bh / 2, stroke: C("ink"), "stroke-width": 1.5, "stroke-opacity": 0.6, "pointer-events": "none"}, svg);
+    el("text", {x: x(r.q3) + 6, y: y + bh / 2 + 4, class: "val"}, svg, "×" + r.median.toFixed(2));
+  });
+}
+$("#t-within").innerHTML = `<thead><tr><th>method / pb-inc</th><th>paper</th><th>new</th></tr></thead><tbody>` +
+  D.within.map(r => `<tr><td>${NAMES[r.method]}</td><td class="num">${r.paper.median.toFixed(1)}× <span class="note">(${r.paper.n})</span></td><td class="num hi">${r.new.median.toFixed(1)}× <span class="note">(${r.new.n})</span></td></tr>`).join("") + "</tbody>";
+
+// Marabou
+{
+  const V = ["safe", "unsafe", "inconclusive"], n = (a, b) => (D.marabou.matrix.find(t => t.paper === a && t.new === b) || {}).n || 0;
+  $("#t-marabou").innerHTML = `<thead><tr><th>paper ↓ / new →</th>${V.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+    V.map(a => `<tr><td>${a}</td>${V.map(b => `<td class="num ${a === b ? "hi" : ""}">${n(a, b) || "·"}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  const M = D.marabou;
+  $("#marabou-tiles").innerHTML = `<div class="tile" style="border:0;padding:0"><span class="k">Time new / paper, ${M.both} NNs decided in both</span><span class="v">×${M.median_ratio.toFixed(2)}<small>median</small></span>
+    <span class="s">total ${(M.total_new / 3600).toFixed(0)} h against ${(M.total_paper / 3600).toFixed(0)} h · ${(100 * M.cache_hit).toFixed(1)}% of applicability tests cached · ${M.n} of 77 NNs done</span></div>`;
+}
+</script>

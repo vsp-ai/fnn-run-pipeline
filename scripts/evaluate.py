@@ -30,7 +30,7 @@ def evaluate(policy):
     arguments = ["--engine", "POLICY_EVALUATION", "--model-file", f"fnn-benchmarks/{instance}/{instance}.jani",
                  "--initial-state-enum", "sample", "--applicability-filtering", "1",
                  "--num-episodes", str(EPISODES), "--seed", str(seed), "--print-stats", "--stats-file", stats,
-                 "--fnn" if info["kind"] == "fnn" else "--nn", f"fnn-benchmarks/{policy}"]
+                 "--policy", f"{info['kind']}(file=fnn-benchmarks/{policy})"]
     run_plaja(arguments, log)
 
     result = read_stats(stats)

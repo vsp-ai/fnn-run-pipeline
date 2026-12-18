@@ -26,7 +26,7 @@ RoundingSat with the IPASIR-PB interface, which is not public yet; with it: `scr
 
 ```bash
 scripts/verify_subset.py                                                                # 10 runs, under an hour
-scripts/verify.py beluga_4_2_2/fnn/fnn-nn-32_32-s1998-predicates-32-mse.json z3         # z3, milp, pb-flat or pb-inc
+scripts/verify.py beluga_4_2_2/fnn/fnn-nn-32_32-s1998-predicates-32-mse.json smt        # smt, milp, rs-std or rs-inc
 scripts/verify.py blocksworld_ci_4_3/nn-64_64.nnet marabou
 scripts/evaluate.py beluga_4_2_2/fnn/fnn-nn-32_32-s1998-predicates-32-mse.json         # 10,000 episodes
 ```
